@@ -1,0 +1,90 @@
+{% extends "proyeccion_ventas/wizard/wizard_base.html" %}
+{% load static %}
+
+{% block title %}Paso 1: Subir Datos - {{ project.name }}{% endblock %}
+
+{% block wizard_content %}
+<h4 class="mb-3"><i class="bi bi-cloud-upload"></i> Paso 1: Cargar Datos</h4>
+<p class="text-muted">Sube un archivo CSV o Excel con tus datos de ventas, o ingresa los datos manualmente.</p>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-file">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Subir Archivo
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-manual">
+            <i class="bi bi-pencil-square"></i> Entrada Manual
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Tab: Archivo -->
+    <div class="tab-pane fade show active" id="tab-file">
+        <div id="dropzone" class="dropzone-area text-center p-5 mb-3">
+            <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: #0d6efd;"></i>
+            <p class="mt-2 mb-1">Arrastra tu archivo aqui o haz clic para seleccionar</p>
+            <small class="text-muted">Formatos: CSV, Excel (.xlsx, .xls) - Max 10MB</small>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" class="d-none">
+        </div>
+        <div id="file-info" class="d-none">
+            <div class="alert alert-info">
+                <i class="bi bi-file-earmark-check"></i>
+                <span id="file-name"></span> - <span id="file-size"></span>
+            </div>
+        </div>
+        <button id="btnUploadFile" class="btn btn-primary d-none">
+            <i class="bi bi-upload"></i> Subir Archivo
+        </button>
+    </div>
+
+    <!-- Tab: Manual -->
+    <div class="tab-pane fade" id="tab-manual">
+        <div class="mb-3">
+            <label class="form-label">Nombres de columnas (separados por coma)</label>
+            <input type="text" id="manualColumns" class="form-control"
+                   placeholder="Ej: mes, publicidad, precio, ventas">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Datos (una fila por linea, valores separados por coma)</label>
+            <textarea id="manualData" class="form-control" rows="8"
+                      placeholder="1, 5000, 25.99, 150&#10;2, 7000, 24.99, 200&#10;3, 3000, 27.99, 100"></textarea>
+        </div>
+        <button id="btnUploadManual" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Cargar Datos
+        </button>
+    </div>
+</div>
+
+<!-- Status/Feedback -->
+<div id="upload-status" class="mt-3 d-none"></div>
+
+<!-- Progress -->
+<div id="upload-progress" class="mt-3 d-none">
+    <div class="progress">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%">
+            Procesando...
+        </div>
+    </div>
+</div>
+
+<!-- Next Step -->
+<div id="next-step" class="mt-3 d-none">
+    <a href="{% url 'proyeccion_ventas:step2_configure' project.id %}" class="btn btn-success">
+        Siguiente: Configurar Columnas <i class="bi bi-arrow-right"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const PROJECT_ID = "{{ project.id }}";
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const API_UPLOAD_FILE = "{% url 'proyeccion_ventas:api_upload_file' project.id %}";
+    const API_UPLOAD_MANUAL = "{% url 'proyeccion_ventas:api_upload_manual' project.id %}";
+</script>
+<script src="{% static 'proyeccion_ventas/js/data_upload.js' %}"></script>
+{% endblock %}

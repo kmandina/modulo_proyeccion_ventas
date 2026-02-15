@@ -1,0 +1,110 @@
+{% extends "proyeccion_ventas/wizard/wizard_base.html" %}
+{% load static %}
+
+{% block title %}Paso 4: Entrenamiento - {{ project.name }}{% endblock %}
+
+{% block wizard_content %}
+<h4 class="mb-3"><i class="bi bi-cpu"></i> Paso 4: Entrenar Modelo</h4>
+
+<!-- Training Config Summary -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6>Configuracion</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><strong>Tarea:</strong> {{ project.get_task_type_display }}</li>
+                    <li><strong>Features:</strong> {{ project.dataset.feature_columns|join:", " }}</li>
+                    <li><strong>Target:</strong> {{ project.dataset.target_column }}</li>
+                    <li><strong>Filas:</strong> {{ project.dataset.rows_count }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6>Hiperparametros</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><strong>Neuronas:</strong> {{ project.hyperparameters.hidden_layer_width }}</li>
+                    <li><strong>Epochs:</strong> {{ project.hyperparameters.epochs }}</li>
+                    <li><strong>Learning Rate:</strong> {{ project.hyperparameters.learning_rate }}</li>
+                    <li><strong>Split:</strong> {{ project.hyperparameters.train_test_split }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Train Button -->
+<div id="train-controls" class="text-center mb-4">
+    <button id="btnStartTraining" class="btn btn-lg btn-primary">
+        <i class="bi bi-play-fill"></i> Iniciar Entrenamiento
+    </button>
+</div>
+
+<!-- Progress -->
+<div id="training-progress" class="d-none mb-3">
+    <div class="d-flex justify-content-between mb-1">
+        <span>Entrenando...</span>
+        <span id="progress-text">0%</span>
+    </div>
+    <div class="progress" style="height: 25px;">
+        <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated"
+             role="progressbar" style="width: 0%">
+        </div>
+    </div>
+    <small id="epoch-text" class="text-muted">Epoch 0 / 0</small>
+</div>
+
+<!-- Charts -->
+<div id="training-results" class="d-none">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Curva de Loss</div>
+                <div class="card-body">
+                    <canvas id="lossChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Predicciones vs Actual</div>
+                <div class="card-body">
+                    <canvas id="predChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="card mb-3">
+        <div class="card-header">Metricas Finales</div>
+        <div class="card-body">
+            <div class="row text-center" id="metrics-container"></div>
+        </div>
+    </div>
+
+    <!-- Next Step -->
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'proyeccion_ventas:step3_hyperparams' project.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Reconfigurar
+        </a>
+        <a href="{% url 'proyeccion_ventas:step5_predict' project.id %}" class="btn btn-success">
+            Siguiente: Hacer Predicciones <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const PROJECT_ID = "{{ project.id }}";
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const API_START_TRAINING = "{% url 'proyeccion_ventas:api_start_training' project.id %}";
+    const API_TRAINING_STATUS = "{% url 'proyeccion_ventas:api_training_status' project.id %}";
+    const PROJECT_STATUS = "{{ project.status }}";
+</script>
+<script src="{% static 'proyeccion_ventas/js/training.js' %}"></script>
+{% endblock %}

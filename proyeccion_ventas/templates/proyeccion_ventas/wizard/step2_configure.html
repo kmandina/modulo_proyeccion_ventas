@@ -1,0 +1,67 @@
+{% extends "proyeccion_ventas/wizard/wizard_base.html" %}
+{% load static %}
+
+{% block title %}Paso 2: Configurar Columnas - {{ project.name }}{% endblock %}
+
+{% block wizard_content %}
+<h4 class="mb-3"><i class="bi bi-table"></i> Paso 2: Seleccionar Columnas</h4>
+<p class="text-muted">Selecciona las columnas que se usaran como features (entradas) y la columna target (salida a predecir).</p>
+
+<!-- Data Preview -->
+<div class="mb-4">
+    <h6>Vista previa de datos</h6>
+    <div class="table-responsive">
+        <table id="preview-table" class="table table-sm table-striped table-bordered">
+            <thead id="preview-thead"></thead>
+            <tbody id="preview-tbody"></tbody>
+        </table>
+    </div>
+    <small id="preview-info" class="text-muted"></small>
+</div>
+
+<!-- Column Selection -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-input-cursor"></i> Features (Entradas)
+            </div>
+            <div class="card-body" id="features-container">
+                <p class="text-muted">Cargando columnas...</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-bullseye"></i> Target (Salida)
+            </div>
+            <div class="card-body" id="target-container">
+                <p class="text-muted">Cargando columnas...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="column-status" class="mt-2 d-none"></div>
+
+<div class="d-flex justify-content-between mt-3">
+    <a href="{% url 'proyeccion_ventas:step1_upload' project.id %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Anterior
+    </a>
+    <button id="btnSaveColumns" class="btn btn-primary">
+        Guardar y Siguiente <i class="bi bi-arrow-right"></i>
+    </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const PROJECT_ID = "{{ project.id }}";
+    const CSRF_TOKEN = "{{ csrf_token }}";
+    const API_PREVIEW = "{% url 'proyeccion_ventas:api_preview_data' project.id %}";
+    const API_SAVE_COLUMNS = "{% url 'proyeccion_ventas:api_save_columns' project.id %}";
+    const NEXT_URL = "{% url 'proyeccion_ventas:step3_hyperparams' project.id %}";
+</script>
+<script src="{% static 'proyeccion_ventas/js/wizard.js' %}"></script>
+{% endblock %}

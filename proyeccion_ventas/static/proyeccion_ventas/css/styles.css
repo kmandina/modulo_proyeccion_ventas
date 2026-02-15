@@ -1,0 +1,100 @@
+/* Wizard Steps */
+.wizard-steps {
+    padding: 0 10px;
+}
+
+.wizard-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.step-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dee2e6;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.wizard-step.active .step-number {
+    background: #0d6efd;
+    color: white;
+}
+
+.wizard-step.completed .step-number {
+    background: #198754;
+    color: white;
+}
+
+.step-label {
+    font-size: 0.75rem;
+    margin-top: 4px;
+    color: #6c757d;
+}
+
+.wizard-step.active .step-label {
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+.wizard-connector {
+    flex: 1;
+    height: 2px;
+    background: #dee2e6;
+    margin-top: 18px;
+    min-width: 20px;
+}
+
+.wizard-connector.active {
+    background: #198754;
+}
+
+/* Dropzone */
+.dropzone-area {
+    border: 2px dashed #0d6efd;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #f8f9ff;
+}
+
+.dropzone-area:hover,
+.dropzone-area.dragover {
+    background: #e8edff;
+    border-color: #0a58ca;
+}
+
+/* Project Cards */
+.project-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Metrics Display */
+.metric-card {
+    text-align: center;
+    padding: 1rem;
+}
+
+.metric-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #0d6efd;
+}
+
+.metric-label {
+    font-size: 0.8rem;
+    color: #6c757d;
+}

@@ -1,0 +1,104 @@
+{% extends "proyeccion_ventas/base.html" %}
+{% block title %}Dashboard - Proyeccion de Ventas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-folder2-open"></i> Mis Proyectos</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+        <i class="bi bi-plus-lg"></i> Nuevo Proyecto
+    </button>
+</div>
+
+{% if projects %}
+<div class="row g-3">
+    {% for project in projects %}
+    <div class="col-md-4">
+        <div class="card project-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ project.name }}</h5>
+                {% if project.description %}
+                <p class="card-text text-muted small">{{ project.description|truncatewords:20 }}</p>
+                {% endif %}
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge bg-info">{{ project.get_task_type_display }}</span>
+                    <span class="badge
+                        {% if project.status == 'trained' %}bg-success
+                        {% elif project.status == 'training' %}bg-warning
+                        {% elif project.status == 'error' %}bg-danger
+                        {% else %}bg-secondary{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                <small class="text-muted">{{ project.created_at|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div class="card-footer bg-transparent d-flex justify-content-between">
+                {% if project.status == 'created' %}
+                <a href="{% url 'proyeccion_ventas:step1_upload' project.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-play-fill"></i> Continuar
+                </a>
+                {% elif project.status == 'data_uploaded' %}
+                <a href="{% url 'proyeccion_ventas:step2_configure' project.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-play-fill"></i> Continuar
+                </a>
+                {% elif project.status == 'configured' %}
+                <a href="{% url 'proyeccion_ventas:step4_training' project.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-play-fill"></i> Entrenar
+                </a>
+                {% elif project.status == 'trained' %}
+                <a href="{% url 'proyeccion_ventas:step5_predict' project.id %}" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-lightning-fill"></i> Predecir
+                </a>
+                {% elif project.status == 'error' %}
+                <a href="{% url 'proyeccion_ventas:step4_training' project.id %}" class="btn btn-sm btn-outline-warning">
+                    <i class="bi bi-arrow-repeat"></i> Reintentar
+                </a>
+                {% endif %}
+                <form method="post" action="{% url 'proyeccion_ventas:delete_project' project.id %}"
+                      onsubmit="return confirm('Eliminar este proyecto?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+    <p class="text-muted mt-3">No hay proyectos aun. Crea uno nuevo para comenzar.</p>
+</div>
+{% endif %}
+
+<!-- Modal Nuevo Proyecto -->
+<div class="modal fade" id="newProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'proyeccion_ventas:create_project' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nuevo Proyecto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Proyecto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
